@@ -32,5 +32,13 @@ All content is original and procedurally generated. Colours use a colour-blind-s
 ## Shopify setup
 See `listing.md` for product copy, variant plan and delivery steps.
 
-## Next tiers (not built yet)
-Plus: emotional-skills cards + extras. Complete: 600-activity system. Add new generators in `build.js` (`TYPES`).
+## Plus tier: "Focus System + Emotional Intelligence" (built)
+`node build-plus.js` builds the **Feelings & Calm add-on** (44 pages, US Letter + A4):
+- parent guide; 24 cut-out cards (16 feelings with drawn faces, 8 calm-down ideas)
+- daily feelings check-in, weekly mood tracker, calm-down menu, 5-4-3-2-1 senses page
+- 30 activities, numbered 101-130: Face Match, Feeling Detective, Calm Breathing, Feelings Thermometer, Kindness & Me
+- answer/discussion key, progress tracker, certificate
+Outputs: `dist/FocusQuest-Plus-Feelings-*.pdf`, `dist/store-images-plus/`, and `dist/FocusQuest-Plus-Download.zip` (Starter PDFs + Plus add-on PDFs; the Plus customer receives this).
+
+## Complete tier (not built yet)
+Full 600-activity system. Add new generators in `build.js` (`TYPES`) / `build-plus.js` (`PT`).

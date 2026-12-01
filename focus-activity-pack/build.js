@@ -347,7 +347,7 @@ function html(size, w, h) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${cfg.productTitle}</title><style>${css(size, w, h)}</style></head><body>${parts.join('')}${ap.join('')}${key()}${cert()}</body></html>`;
 }
 
-(async () => {
+async function main() {
   fs.mkdirSync(path.join(OUT, 'store-images'), { recursive: true });
   const b = await chromium.launch(); const slug = cfg.productTitle.replace(/\s+/g, '');
   for (const [tag, size, w, h] of [['US-Letter', 'letter', '8.5in', '11in'], ['A4', 'A4', '210mm', '297mm']]) {
@@ -362,4 +362,6 @@ function html(size, w, h) {
     await p.close();
   }
   await b.close(); console.log('done');
-})();
+}
+module.exports = { cfg, OUT, mulberry, R, pick, shuffle, f, W, H, COL, COLN, SHAPES, svg, ring, txt, line, shape, scatter, css, decor, A };
+if (require.main === module) main();

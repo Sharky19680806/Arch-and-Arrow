@@ -16,10 +16,13 @@ Educational activity pack for fun practice; not a medical or therapeutic product
 
 **Variants (Option "Plan")**
 - Starter, 100 activities: this build. Suggested price $19-29.
-- Plus (not built), Complete (not built)
+- Plus, Focus System + Emotional Intelligence: built. Download `dist/FocusQuest-Plus-Download.zip` (Starter + Feelings & Calm add-on). Suggested price $34-45.
+- Complete (not built)
 
 **Delivery:** Shopify "Digital Downloads" app. Attach `dist/FocusQuest-Starter-Download.zip`, mark the product as non-shipping, then place a test order.
 
 **Images:** use `dist/store-images/` plus mock-ups (Canva/Placeit).
 
 **Before launch:** replace "YourBrand"; add refund/privacy/terms pages; use only real reviews; avoid health or ADHD claims and fake countdown timers.
+
+**Plus bullets:** 24 feelings & calm-down cards, daily check-in and weekly mood tracker, 30 extra activities on feelings, breathing and kindness, calm-corner planner. Not therapy or medical advice.
