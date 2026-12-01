@@ -16,3 +16,6 @@ Static, dependency-free website (18 pages). Edit here, then run `node build-site
 6. Add real reviews to `reviews` only when you have them (the section hides while empty).
 7. Rebuild (`node build-site.js`) and publish the `website/` folder to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages). The sitemap uses `domain`.
 8. Point Shopify's post-purchase page at `thank-you.html` if you like.
+
+## Single-file preview
+`node build-site.js && node build-preview.js` bundles the whole site into `preview/site-preview.html` (about 2 MB, images, CSS, JS and sample PDF inlined, hash-routed). Open it in any browser, no server or other files needed. Demo-only: buy buttons and forms do not submit.
