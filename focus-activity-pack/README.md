@@ -54,7 +54,7 @@ Outputs: `dist/FocusQuest-Plus-Feelings-*.pdf`, `dist/store-images-plus/`, and `
 Total across tiers: Starter 100 + Plus 30 + Complete 480 = **610 activities**.
 
 Outputs: `dist/FocusQuest-Complete-Vol{1-4}-{US-Letter,A4}.pdf`, `dist/store-images-complete/`.
-The Complete customer receives all tiers: `dist/FocusQuest-Complete-Download.zip` (Starter + Plus + 4 volumes, about 75 MB).
+The Complete customer receives all tiers: `dist/FocusQuest-Complete-Download.zip` (Starter + Plus + 4 volumes, about 52 MB).
 Large generated Complete PDFs/zip are git-ignored; rebuild with `node build.js && node build-plus.js && node build-complete.js`.
 
 ## Ideas for a next version
