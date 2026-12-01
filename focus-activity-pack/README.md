@@ -60,5 +60,8 @@ Large generated Complete PDFs/zip are git-ignored; rebuild with `node build.js &
 ## Landing page
 `landing/index.html` is a static preview of the sales page (real page images, three-tier picker, free sample, FAQ, sticky mobile buy bar). See `landing/README.md` for the `CONFIG` block and go-live steps.
 
+## Website
+`node build-site.js` builds the full 18-page static site from `website-src/` into `website/`. See `website-src/README.md` for the config and go-live checklist.
+
 ## Ideas for a next version
 Illustrated characters (replace geometric art), reading-comprehension pages, handwriting/letter-formation sheets for ages 3-5, more word lists and puzzle types.

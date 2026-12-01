@@ -1,0 +1,14 @@
+{
+  "brandName": "YourBrand",
+  "productName": "Focus Quest",
+  "domain": "https://yourbrand.com",
+  "email": "hello@yourbrand.com",
+  "currency": "$",
+  "prices": { "starter": 29.99, "plus": 44.99, "complete": 69.99 },
+  "separate": { "starter": 29.99, "plusAddon": 19.99, "completeAddon": 34.99 },
+  "checkout": { "starter": "#", "plus": "#", "complete": "#" },
+  "formEndpoint": "",
+  "guaranteeDays": 30,
+  "sale": null,
+  "reviews": []
+}
