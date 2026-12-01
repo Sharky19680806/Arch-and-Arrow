@@ -3,7 +3,7 @@
 // Run: node build-plus.js   (writes dist/FocusQuest-Plus-Feelings-*.pdf + dist/store-images-plus/)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const { cfg, OUT, mulberry, R, pick, shuffle, f, COL, svg, ring, txt, line, shape, css, decor, A } = require('./build.js');
+const { cfg, OUT, mulberry, R, pick, shuffle, f, COL, svg, ring, txt, line, shape, css, decor, A, chrome, setVariant } = require('./build.js');
 const brand = cfg.brandName, TITLE = `${cfg.productTitle} Plus`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const wrap = (s, n) => { const out = []; let c = ''; for (const w of s.split(' ')) { if ((c + ' ' + w).trim().length > n) { out.push(c); c = w; } else c = (c + ' ' + w).trim(); } if (c) out.push(c); return out; };
@@ -212,8 +212,8 @@ const weekly = () => `<section class="page guide"><h2>My week of feelings</h2><p
 const calm = () => `<section class="page guide"><h2>My calm-down menu</h2><p>Pick one idea. Tick it when you try it.</p><div class="menu">${STRAT.map(([t, d], i) => `<div class="mi"><span class="bd">${i + 1}</span><div><b>${t}</b><br><span class="d">${d}</span></div><span class="tk"></span></div>`).join('')}</div>${pn()}</section>
   <section class="page guide"><h2>5-4-3-2-1: use your senses</h2><p>When your mind is busy, look around and notice.</p>${[[5, 'things I can SEE'], [4, 'things I can TOUCH'], [3, 'things I can HEAR'], [2, 'things I can SMELL'], [1, 'thing I can TASTE']].map(([n, t]) => `<div class="sn"><span class="bn">${n}</span><div><b>${t}</b><div class="rl"></div><div class="rl"></div></div></div>`).join('')}${pn()}</section>`;
 
-const actPage = a => `<section class="page act" style="--c:${a.T.color}"><div class="top"><span class="tag">${a.T.skill}</span><span class="stars">${'★'.repeat(a.lvl)}<i>${'★'.repeat(3 - a.lvl)}</i></span></div>
-  <h2><span class="num">${a.num}</span>${a.meta.title}</h2><p class="goal">${a.meta.goal}</p><p class="ins"><b>How to play:</b> ${a.meta.ins}</p><div class="art">${a.art}</div><div class="ft"><span>Name: ______________</span><span>Date: _______</span><span>Done: ☆ ☆ ☆</span></div>${pn()}</section>`;
+const actPage = a => { const ch = chrome(a.T.name); return `<section class="page act" style="--c:${a.T.color}">${ch.dec}<div class="top"><span class="tag">${a.T.skill}</span><span class="stars">${'★'.repeat(a.lvl)}<i>${'★'.repeat(3 - a.lvl)}</i></span></div>
+  <h2><span class="num">${a.num}</span>${a.meta.title}</h2><p class="goal">${a.meta.goal}</p><p class="ins"><b>How to play:</b> ${a.meta.ins}${ch.tip}</p><div class="art">${ch.art(a.art)}</div><div class="ft"><span>Name: ______________</span><span>Date: _______</span><span>Done: ☆ ☆ ☆</span></div>${ch.qr}${pn()}</section>`; };
 
 const key = () => {
   const A1 = acts.filter(a => a.ti === 0), A2 = acts.filter(a => a.ti === 1);
@@ -241,13 +241,15 @@ function html(size, w, h) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${TITLE}</title><style>${css(size, w, h)}${extra}</style></head><body>${front.join('')}${ap.join('')}${key()}${tracker()}${cert()}</body></html>`;
 }
 
-(async () => {
+async function main() {
   const dir = path.join(OUT, 'store-images-plus'); fs.mkdirSync(dir, { recursive: true });
   const b = await chromium.launch(), slug = cfg.productTitle.replace(/\s+/g, '');
+  for (const v of [{ calm: false, tag: '' }, { calm: true, tag: 'Calm-' }]) {
+  setVariant({ calm: v.calm });
   for (const [tag, size, w, h] of [['US-Letter', 'letter', '8.5in', '11in'], ['A4', 'A4', '210mm', '297mm']]) {
     const p = await b.newPage(); await p.setContent(html(size, w, h), { waitUntil: 'load' });
-    await p.pdf({ path: path.join(OUT, `${slug}-Plus-Feelings-${tag}.pdf`), preferCSSPageSize: true, printBackground: true });
-    if (tag === 'US-Letter') {
+    await p.pdf({ path: path.join(OUT, `${slug}-Plus-Feelings-${v.tag}${tag}.pdf`), preferCSSPageSize: true, printBackground: true });
+    if (tag === 'US-Letter' && !v.calm) {
       await p.setViewportSize({ width: 816, height: 1056 });
       const shots = { 'cover': 0, 'cards-feelings': 3, 'cards-calm': 5, 'checkin': 6, 'weekly': 7, 'calm-menu': 8, 'face-match': 10, 'detective': 16, 'breathing-square': 22, 'breathing-star': 24, 'thermometer': 28, 'kindness-bingo': 35, 'gratitude-jar': 34, 'weather': 39 };
       for (const [n, i] of Object.entries(shots)) await p.locator('.page').nth(i).screenshot({ path: path.join(dir, n + '.png') });
@@ -255,5 +257,8 @@ function html(size, w, h) {
     }
     await p.close();
   }
+  }
   await b.close(); console.log('done');
-})();
+}
+module.exports = { genFaceMatch, genDetective, genBreath, genThermo, genKind, EMO, face, faceSvg, PT };
+if (require.main === module) main();

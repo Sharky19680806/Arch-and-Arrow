@@ -4,7 +4,7 @@
 // Run: node build-complete.js  (writes dist/FocusQuest-Complete-Vol{1-4}-*.pdf, store-images-complete/)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const { cfg, OUT, mulberry, R, pick, shuffle, f, COL, SHAPES, svg, txt, line, shape, css, decor, A, genMaze, genSpot, genDots, genMemory, genCode } = require('./build.js');
+const { cfg, OUT, mulberry, R, pick, shuffle, f, COL, SHAPES, svg, txt, line, shape, css, decor, A, genMaze, genSpot, genDots, genMemory, genCode, chrome } = require('./build.js');
 const brand = cfg.brandName, TITLE = `${cfg.productTitle} Complete`;
 const AGE = [4, 6, 8, 10];
 const rule = (x1, x2, y) => `<line x1="${f(x1)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y)}" stroke="#999" stroke-width="2"/>`;
@@ -188,8 +188,8 @@ const guide = (lvl, acts) => {
   <h3>Tips</h3><ul><li>One or two activities a day (about ten minutes) is plenty. Stop while it is still fun.</li><li>Do the first few together, then let your child lead. Celebrate effort, not speed.</li><li>Answer keys are at the back. Pencil Control pages do not need one.</li></ul>
   <div class="box">This is an educational activity pack for fun practice. It is not a medical or therapeutic product. One purchase covers your own family or one classroom. Please do not share or resell the files. © ${new Date().getFullYear()} ${brand}.</div>${pn()}</section>`;
 };
-const actPage = a => `<section class="page act" style="--c:${a.color}"><div class="top"><span class="tag">${a.Tp.skill}</span><span class="stars">${'★'.repeat(a.lvl)}<i>${'★'.repeat(4 - a.lvl)}</i> <small style="color:#667;font-size:9pt;letter-spacing:0">Ages ${AGE[a.lvl - 1]}+</small></span></div>
-  <h2><span class="num">${a.num}</span>${a.meta.title}</h2><p class="goal">${a.meta.goal}</p><p class="ins"><b>How to play:</b> ${a.meta.ins}</p><div class="art">${a.art}</div><div class="ft"><span>Name: ______________</span><span>Time: _______ min</span><span>Done: ☆ ☆ ☆</span></div>${pn()}</section>`;
+const actPage = a => { const ch = chrome(a.Tp.name); return `<section class="page act" style="--c:${a.color}">${ch.dec}<div class="top"><span class="tag">${a.Tp.skill}</span><span class="stars">${'★'.repeat(a.lvl)}<i>${'★'.repeat(4 - a.lvl)}</i> <small style="color:#667;font-size:9pt;letter-spacing:0">Ages ${AGE[a.lvl - 1]}+</small></span></div>
+  <h2><span class="num">${a.num}</span>${a.meta.title}</h2><p class="goal">${a.meta.goal}</p><p class="ins"><b>How to play:</b> ${a.meta.ins}${ch.tip}</p><div class="art">${ch.art(a.art)}</div><div class="ft"><span>Name: ______________</span><span>Time: _______ min</span><span>Done: ☆ ☆ ☆</span></div>${ch.qr}${pn()}</section>`; };
 const key = acts => { const k = acts.filter(a => a.sol); let out = ''; for (let i = 0; i < k.length; i += 6) out += `<section class="page guide"><h2>Answer key</h2><div class="kg">${k.slice(i, i + 6).map(a => `<div class="kc"><b style="color:${a.color}">#${a.num} ${a.meta.title}</b>${a.sol}<small>${a.ans}</small></div>`).join('')}</div>${pn()}</section>`; return out; };
 const cert = lvl => `<section class="page cert"><div class="cf"><div class="chip">${TITLE} · Volume ${lvl}</div><h1>Certificate of Learning Hero</h1><p>This certificate is proudly presented to</p><div class="ln"></div><p>for completing all 120 activities in Volume ${lvl}.</p><div class="sig"><span>Date: ______________</span><span>Signed: ______________</span></div><div class="big">★ ★ ★ ★ ★</div></div>${pn()}</section>`;
 
@@ -198,7 +198,7 @@ function html(lvl, acts, size, w, h) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${label(lvl)}</title><style>${css(size, w, h)}.stars i{font-style:normal}</style></head><body>${c}${g}${ap.join('')}${k}${ce}</body></html>`;
 }
 
-(async () => {
+async function main() {
   const dir = path.join(OUT, 'store-images-complete'); fs.mkdirSync(dir, { recursive: true });
   const b = await chromium.launch(), slug = cfg.productTitle.replace(/\s+/g, '');
   for (let lvl = 1; lvl <= 4; lvl++) {
@@ -216,4 +216,6 @@ function html(lvl, acts, size, w, h) {
     }
   }
   await b.close(); console.log('done');
-})();
+}
+module.exports = { genTrace, genCountWrite, genLetterHunt, genNumSeq, genMath, genWordSearch, genSudoku, CT, wrapGen };
+if (require.main === module) main();

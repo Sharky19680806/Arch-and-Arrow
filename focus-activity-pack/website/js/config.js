@@ -1,1 +1,1 @@
-window.SITE={"checkout":{"starter":"#","plus":"#","complete":"#"},"formEndpoint":"","email":"hello@yourbrand.com"};
+window.SITE={"checkout":{"starter":"#","plus":"#","complete":"#"},"formEndpoint":"","email":"hello@yourbrand.com","brand":"YourBrand"};

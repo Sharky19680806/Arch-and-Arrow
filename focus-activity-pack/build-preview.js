@@ -10,6 +10,7 @@ const b64 = (f, mime) => `data:${mime};base64,${fs.readFileSync(f).toString('bas
 const IMGS = {}; for (const f of fs.readdirSync(path.join(W, 'img'))) IMGS[f.replace(/\.webp$/, '')] = b64(path.join(W, 'img', f), 'image/webp');
 const PDF = b64(path.join(W, 'downloads', 'free-sample.pdf'), 'application/pdf');
 const css = fs.readFileSync(path.join(W, 'css', 'styles.css'), 'utf8');
+const js = n => fs.readFileSync(path.join(W, 'js', n), 'utf8').replace(/<\/script/gi, '<\\/script');
 
 const keyOf = f => f.replace(/\.html$/, '').replace(/\/index$/, '/index');          // 'products/plus', 'guides/index', 'index'
 const hashOf = k => k === 'index' ? '#/' : '#/' + k;
@@ -48,6 +49,7 @@ ${header}
 <main id="main"></main>
 ${footer}
 <div id="bbslot"></div><div class="toast" id="toast" role="status"></div>
+<script>${js('config.js')}</script><script>${js('puzzle-engine.js')}</script><script>${js('site-tools.js')}</script>
 <script>
 const PAGES=${json};
 const IMGS=${JSON.stringify(IMGS)};
@@ -63,6 +65,7 @@ function route(){
   $$('header.site nav a').forEach(a=>{const h=a.getAttribute('href').replace(/^#\\/?/,'')||'index';const on=h===key||(h==='guides/index'&&key.startsWith('guides/'))||(h==='shop'&&key.startsWith('products/'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('#nav').classList.remove('open');$('.navbtn').setAttribute('aria-expanded','false');
   window.scrollTo(0,0);
+  (window.PAGE_INITS||[]).forEach(f=>f());
   obs.forEach(o=>o.disconnect());obs=[];
   const bar=$('#buybar'),hero=$('[data-hero]'),buy=$('#buy');
   if(bar&&hero){let past=false,inBuy=false;const upd=()=>bar.classList.toggle('show',past&&!inBuy);
@@ -72,6 +75,8 @@ function route(){
 window.addEventListener('hashchange',route);route();
 $('.navbtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('.navbtn').setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(a){const h=a.getAttribute('href');const m=h.match(/^(?:\\.\\.\\/)*([\\w\\/-]+)\\.html(\\?.*)?$/);if(m&&!h.startsWith('#')){e.preventDefault();try{history.replaceState(null,'',(m[2]||'')+'#/'+(m[1]==='index'?'':m[1]))}catch(x){}location.hash='#/'+(m[1]==='index'?'':m[1]);if(m[2])route();return}}
   const buy=e.target.closest('[data-buy]');if(buy){e.preventDefault();toast('Preview only: add your Shopify checkout link in website-src/site.config.json.')}
 });
 document.addEventListener('submit',e=>{

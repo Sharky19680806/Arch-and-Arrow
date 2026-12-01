@@ -28,3 +28,11 @@ Educational activity pack for fun practice; not a medical or therapeutic product
 **Plus bullets:** 24 feelings & calm-down cards, daily check-in and weekly mood tracker, 30 extra activities on feelings, breathing and kindness, calm-corner planner. Not therapy or medical advice.
 
 **Complete bullets:** 610 activities in total across ages 4-10+, four level volumes, letters, numbers, maths, word search, sudoku, mazes and more, full answer keys, 10-week plan, trackers and certificates. Educational practice, not a medical product.
+
+## v2 highlights for the listings
+- Meet Zip, a quest mascot in four themes, with a tip bubble and a QR hint link on every page
+- Free bonus kits with every pack: Quest Rewards Kit (quest map, stickers, badges, boss levels, trackers) and a Game Box of cut-and-play games
+- Calm & ink-saver PDF edition (Starter, Plus); free Puzzle Maker with calm, easy-read and large-print options
+- Free Level Finder and a hints library with read-aloud
+- Free updates for life (only keep this if you can honour it; set `lifetimeUpdates` false in the site config otherwise)
+- Do not claim treatment, proven outcomes or curriculum alignment. See `docs/claims-checklist.md`.

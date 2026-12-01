@@ -1,2 +1,4 @@
 dist/FocusQuest-Complete-*.pdf
 dist/FocusQuest-Complete-Download.zip
+node_modules/
+dist/*.zip

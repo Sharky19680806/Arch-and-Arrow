@@ -5,6 +5,10 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const OUT = path.join(__dirname, 'dist');
+const brandArt = require('./brand-art.js'), { slugFor, hintFor } = require('./hints-data.js');
+let DOMAIN = 'https://yourbrand.com'; try { DOMAIN = JSON.parse(fs.readFileSync(path.join(__dirname, 'website-src', 'site.config.json'), 'utf8')).domain || DOMAIN; } catch (e) { /* default */ }
+const VAR = { calm: false, theme: (typeof process !== 'undefined' && process.env && process.env.THEME) || 'space' };
+const setVariant = v => Object.assign(VAR, v);
 
 /* ---------- utils ---------- */
 const mulberry = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -292,10 +296,10 @@ const tracker = () => {
   return `<section class="page guide"><h2>My progress tracker</h2><p>Colour in a star when you finish an activity.</p><div class="trk">${rows}</div>${pn()}</section>`;
 };
 
-const actPage = a => `<section class="page act" style="--c:${a.T.color}">
+const actPage = a => { const ch = chrome(a.T.name); return `<section class="page act" style="--c:${a.T.color}">${ch.dec}
   <div class="top"><span class="tag">${a.T.skill}</span><span class="stars">${'★'.repeat(a.lvl)}<i>${'★'.repeat(3 - a.lvl)}</i></span></div>
-  <h2><span class="num">${a.num}</span>${a.T.name}</h2><p class="goal">${a.T.goal}</p><p class="ins"><b>How to play:</b> ${a.T.ins}</p>
-  <div class="art">${a.art}</div><div class="ft"><span>Name: ______________</span><span>Time: _______ min</span><span>Done: ☆ ☆ ☆</span></div>${pn()}</section>`;
+  <h2><span class="num">${a.num}</span>${a.T.name}</h2><p class="goal">${a.T.goal}</p><p class="ins"><b>How to play:</b> ${a.T.ins}${ch.tip}</p>
+  <div class="art">${ch.art(a.art)}</div><div class="ft"><span>Name: ______________</span><span>Time: _______ min</span><span>Done: ☆ ☆ ☆</span></div>${ch.qr}${pn()}</section>`; };
 
 const key = () => {
   let out = ''; for (let i = 0; i < acts.length; i += 6) {
@@ -305,6 +309,24 @@ const key = () => {
 
 const cert = () => `<section class="page cert"><div class="cf"><div class="chip">${cfg.productTitle}</div><h1>Certificate of Awesome Focus</h1><p>This certificate is proudly presented to</p><div class="ln"></div><p>for completing all 100 activities with patience and determination.</p>
   <div class="sig"><span>Date: ______________</span><span>Signed: ______________</span></div><div class="big">★ ★ ★ ★ ★</div></div>${pn()}</section>`;
+
+
+/* ---------- themed chrome: mascot tip, QR hint link, corner decor, calm/ink-saver variant ---------- */
+const qrSvg = url => { const q = require('qrcode-generator')(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); };
+function chrome(typeName) {
+  const slug = slugFor(typeName), h = slug && hintFor(slug);
+  const tip = h ? `<span class="zip">${VAR.calm ? '' : brandArt.mascotSvg(64, 'happy', VAR.theme)}<i>${VAR.calm ? 'Tip' : 'Zip says'}: ${h.tip}</i></span>` : '';
+  const qr = h ? `<div class="qr">${qrSvg(`${DOMAIN}/hints/${slug}.html`)}<small>Stuck? Scan for hints &amp; read-aloud</small></div>` : '';
+  const dec = VAR.calm ? '' : `<svg class="dec" viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg">${brandArt.decor(VAR.theme, 260, 110, 7)}</svg>`;
+  const art = s => VAR.calm ? s.replace(/#([0-9a-fA-F]{6})\b/g, (m, h) => { const l = .299 * parseInt(h.slice(0, 2), 16) + .587 * parseInt(h.slice(2, 4), 16) + .114 * parseInt(h.slice(4), 16); if (l < 90) return m; const v = Math.round(255 - (255 - l) * .5).toString(16).padStart(2, '0'); return '#' + v + v + v; }) : s;
+  return { tip, qr, dec, art };
+}
+const variantCss = () => { const t = brandArt.THEMES[VAR.theme] || brandArt.THEMES.space; return `
+.zip{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:10pt;color:#334}.zip svg{flex:none}.zip i{font-style:normal}
+.qr{position:absolute;right:.42in;bottom:.2in;width:.66in;text-align:center;font-size:4.6pt;line-height:1.1;color:#667}.qr svg{width:.52in;height:.52in;display:block;margin:0 auto 1px}
+.dec{position:absolute;top:0;right:0;width:2.6in;height:1.1in;opacity:.28;pointer-events:none}
+.act .top,.act h2,.act .goal,.act .ins{position:relative}.act .ft{margin-right:.8in}
+${VAR.calm ? `.act{border:3px solid #444}.num{background:#333}.tag{background:#555}.cover{background:#fff}.cover .decor{display:none}.cv{background:#fff}.cv h1,.guide h2,.cf h1{color:#222}.chip{background:#333}.badges span{border-color:#333}.stars{color:#555}body{letter-spacing:.025em;word-spacing:.08em}.ins{font-size:12pt;line-height:1.65;background:#f2f2f2}.goal{font-size:12pt}.tb thead th{background:#eee}` : `.num{background:${t.main}}.cv h1,.guide h2,.cf h1{color:${t.main}}.chip{background:${t.main}}.badges span{border-color:${t.main}}.cover{background:linear-gradient(160deg,${t.soft},#fff7e2)}.ins{background:${t.soft}}`}`; };
 
 const css = (size, w, h) => `
 @page{size:${size};margin:0}
@@ -338,7 +360,7 @@ h1,h2,h3{margin:0 0 .4em;line-height:1.15}
 .kg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0;margin-bottom:.3in}.kc{border:1px solid #e0e3ee;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-height:0;font-size:9pt}
 .kc svg{flex:1 1 0;height:0;min-height:0;width:100%}.kc{overflow:hidden}.kc small{color:#666}
 .cert{background:#fffdf5;padding:.4in}.cf{flex:1;border:8px double ${A};border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:30px}
-.cf h1{font-size:34pt;color:${A}}.cf p{font-size:14pt}.ln{width:70%;border-bottom:3px solid #333;height:40px}.sig{display:flex;gap:40px;margin-top:30px}.big{font-size:30pt;color:#f2b84b;margin-top:20px}`;
+.cf h1{font-size:34pt;color:${A}}.cf p{font-size:14pt}.ln{width:70%;border-bottom:3px solid #333;height:40px}.sig{display:flex;gap:40px;margin-top:30px}.big{font-size:30pt;color:#f2b84b;margin-top:20px}${variantCss()}`;
 
 function html(size, w, h) {
   pageNo = 0;
@@ -350,10 +372,12 @@ function html(size, w, h) {
 async function main() {
   fs.mkdirSync(path.join(OUT, 'store-images'), { recursive: true });
   const b = await chromium.launch(); const slug = cfg.productTitle.replace(/\s+/g, '');
+  for (const v of [{ calm: false, tag: '' }, { calm: true, tag: 'Calm-' }]) {
+  setVariant({ calm: v.calm });
   for (const [tag, size, w, h] of [['US-Letter', 'letter', '8.5in', '11in'], ['A4', 'A4', '210mm', '297mm']]) {
     const p = await b.newPage(); await p.setContent(html(size, w, h), { waitUntil: 'load' });
-    await p.pdf({ path: path.join(OUT, `${slug}-Starter-${tag}.pdf`), preferCSSPageSize: true, printBackground: true });
-    if (tag === 'US-Letter') {
+    await p.pdf({ path: path.join(OUT, `${slug}-Starter-${v.tag}${tag}.pdf`), preferCSSPageSize: true, printBackground: true });
+    if (tag === 'US-Letter' && !v.calm) {
       await p.setViewportSize({ width: 816, height: 1056 });
       const pick = { 'cover': 0, 'sample-maze': FIRST_ACT_PAGE - 1, 'sample-pattern': FIRST_ACT_PAGE - 1 + 10, 'sample-memory': FIRST_ACT_PAGE - 1 + 30, 'sample-colour-code': FIRST_ACT_PAGE - 1 + 40, 'sample-spot': FIRST_ACT_PAGE - 1 + 70, 'sample-dots': FIRST_ACT_PAGE - 1 + 80, 'tracker': 3, 'plan': 2 };
       for (const [name, i] of Object.entries(pick)) await p.locator('.page').nth(i).screenshot({ path: path.join(OUT, 'store-images', name + '.png') });
@@ -361,7 +385,8 @@ async function main() {
     }
     await p.close();
   }
+  }
   await b.close(); console.log('done');
 }
-module.exports = { genMaze, genSpot, genDots, genMemory, genCode, cfg, OUT, mulberry, R, pick, shuffle, f, W, H, COL, COLN, SHAPES, svg, ring, txt, line, shape, scatter, css, decor, A };
+module.exports = { VAR, setVariant, chrome, brandArt, genPattern, genOdd, genCount, genMatch, genCancel, TYPES, genMaze, genSpot, genDots, genMemory, genCode, cfg, OUT, mulberry, R, pick, shuffle, f, W, H, COL, COLN, SHAPES, svg, ring, txt, line, shape, scatter, css, decor, A };
 if (require.main === module) main();

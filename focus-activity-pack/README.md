@@ -63,5 +63,19 @@ Large generated Complete PDFs/zip are git-ignored; rebuild with `node build.js &
 ## Website
 `node build-site.js` builds the full 18-page static site from `website-src/` into `website/`. See `website-src/README.md` for the config and go-live checklist.
 
+
+## What makes the packs stand out (v2)
+- **Zip the explorer + four quest worlds** (Space, Ocean, Dino, Jungle): `brand-art.js`. Default PDFs use Space; `THEME=ocean node build.js` rebuilds in another theme.
+- **Tips and QR hints on every page**: each page has a tip from Zip and a QR code to a hints page with a read-aloud button. The QR codes point to the `domain` in `website-src/site.config.json` (placeholder `yourbrand.com`). **Rebuild the packs after setting your real domain.**
+- **Calm & ink-saver editions** of Starter and Plus (`*-Calm-*.pdf`): no decoration, light grays, wider spacing.
+- **Bonus kits for every pack**: `build-bonus.js` makes the Quest Rewards Kit (22 pages) and Game Box (15 pages).
+- **Free web tools**: Puzzle Maker (same generators, runs in the browser, personalised, calm / easy-read / large-print / ink-saver) and Level Finder. The engine is bundled by `build-engine.js`.
+- **Credibility kit** in `docs/`: pilot plan, reviewer outreach, draft curriculum map, claims checklist. These need real people, so they are templates.
+
+## Full build order
+`npm install` (QR library), then
+`node build.js && node build-plus.js && node build-complete.js && node build-bonus.js && node build-engine.js && node build-site.js && node build-preview.js`
+Bundles (`dist/FocusQuest-{Starter,Plus,Complete}-Download.zip`) are git-ignored; recreate with `zip` as in the release notes.
+
 ## Ideas for a next version
 Illustrated characters (replace geometric art), reading-comprehension pages, handwriting/letter-formation sheets for ages 3-5, more word lists and puzzle types.
