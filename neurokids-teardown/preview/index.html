@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing Page Preview</title>
+<style>
+:root{--bg:#fff;--ink:#1d1b2e;--muted:#5f5d73;--brand:#5b7fd6;--brand-ink:#fff;--soft:#eef3fd;--card:#f7f8fb;--accent:#f2b84b;--ok:#2f9e6b;--line:#e3e6ef;--radius:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#14131f;--ink:#f1f0f8;--muted:#a9a7bd;--soft:#1f2440;--card:#1c1b2b;--line:#2c2b40}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+img,svg{max-width:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+section{padding:44px 0}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);text-align:center}
+.lead{color:var(--muted);text-align:center;max-width:620px;margin:0 auto 28px}
+.ticker{background:var(--brand);color:var(--brand-ink);overflow:hidden;white-space:nowrap;font-weight:700;font-size:.85rem;padding:10px 0}
+.ticker div{display:inline-block;padding-left:100%;animation:t 22s linear infinite}
+@keyframes t{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none;padding-left:16px}}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);max-width:1040px;margin:0 auto}
+.logo{font-weight:800;font-size:1.25rem;color:var(--brand)}
+.hero{display:grid;gap:28px;grid-template-columns:1fr;padding-top:28px}
+@media(min-width:800px){.hero{grid-template-columns:1.1fr 1fr;align-items:start}}
+.ph{background:linear-gradient(135deg,var(--soft),var(--card));border:2px dashed var(--line);border-radius:var(--radius);display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:12px}
+.gallery .main{aspect-ratio:1;font-size:1rem}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.thumbs .ph{aspect-ratio:1;font-size:.7rem}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem}
+.proof{margin:14px 0}
+ul.checks{list-style:none;padding:0;margin:14px 0}
+ul.checks li{padding-left:28px;position:relative;margin:6px 0}
+ul.checks li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+.plans{display:grid;gap:10px;margin:16px 0}
+.plan{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
+.plan input{accent-color:var(--brand)}
+.plan.sel{border-color:var(--brand);background:var(--soft)}
+.plan b{display:block}
+.price{text-align:right;white-space:nowrap}
+.price s{color:var(--muted);font-size:.85rem;display:block}
+.off{background:var(--accent);color:#2a2000;border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:700}
+button.cta{width:100%;border:0;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700;font-size:1.05rem;padding:16px;border-radius:12px;cursor:pointer}
+button.cta:hover{filter:brightness(1.07)}
+button.cta:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.split{display:grid;gap:24px;align-items:center}
+@media(min-width:800px){.split{grid-template-columns:1fr 1fr}}
+.split .ph{aspect-ratio:4/3}
+table{width:100%;border-collapse:collapse;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+td:last-child{color:var(--ok);font-weight:600}
+.offer{background:var(--soft);border-radius:var(--radius);padding:28px;text-align:center}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:.6em 0 0}
+.stars{color:var(--accent);letter-spacing:2px}
+footer{background:var(--card);border-top:1px solid var(--line);padding:32px 0;font-size:.85rem;color:var(--muted);text-align:center}
+.note{background:#fff7d6;color:#4a3b00;text-align:center;font-size:.8rem;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="note">Wireframe preview: placeholder brand, copy and images. Replace everything before launch.</div>
+<div class="ticker"><div>SEASONAL SALE LIVE NOW &nbsp;•&nbsp; Instant digital download &nbsp;•&nbsp; Trusted by families worldwide &nbsp;•&nbsp; SEASONAL SALE LIVE NOW &nbsp;•&nbsp; Instant digital download</div></div>
+<header><span>☰</span><span class="logo">YourBrand</span><span>🛒</span></header>
+
+<main>
+<div class="wrap hero">
+  <div class="gallery">
+    <div class="ph main">Hero image<br>(product mock-up + 3 badges)</div>
+    <div class="thumbs"><div class="ph">Image 2</div><div class="ph">Image 3</div><div class="ph">Image 4</div><div class="ph">Image 5</div></div>
+  </div>
+  <div>
+    <div class="pill proof">⭐ Loved by thousands of parents and teachers</div>
+    <h1>Activity Pack: 100+ Printable Activities for Focus &amp; Learning</h1>
+    <ul class="checks">
+      <li><b>100+ activities</b> for attention, memory and problem solving</li>
+      <li>Print at home, no prep needed</li>
+      <li>Short 10-minute sessions that fit any routine</li>
+      <li>Screen-free, for ages 3–14</li>
+    </ul>
+    <div class="plans" id="plans" role="radiogroup" aria-label="Plan"></div>
+    <button class="cta" id="cta">Get instant access</button>
+    <div class="badges"><span>⚡ Instant download</span><span>🖨 Print &amp; go</span><span>🛡 Money-back guarantee</span></div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2>Imagine ten calm, productive minutes a day</h2>
+  <p class="lead">Short, playful sessions your child actually looks forward to. Open the pack, pick an activity, print, start.</p>
+</div></section>
+
+<section style="background:var(--card)"><div class="wrap split">
+  <div><h2 style="text-align:left">Why does it work?</h2><p style="color:var(--muted)">Each activity is built around one small skill, with clear steps and quick wins so kids stay engaged and parents stay relaxed.</p></div>
+  <div class="ph">Image / illustration</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Before vs after</h2>
+  <p class="lead">What families typically want to see change.</p>
+  <table><thead><tr><th>Before</th><th>After</th></tr></thead><tbody>
+    <tr><td>Gets distracted quickly</td><td>Settles into tasks more easily</td></tr>
+    <tr><td>Tasks drag on</td><td>Finishes with less prompting</td></tr>
+    <tr><td>Forgets instructions</td><td>Follows multi-step directions</td></tr>
+    <tr><td>Bored by worksheets</td><td>Asks for "one more"</td></tr>
+    <tr><td>Hesitant to try</td><td>More confident trying new things</td></tr>
+  </tbody></table>
+</div></section>
+
+<section style="background:var(--card)"><div class="wrap">
+  <h2>What other parents are saying</h2>
+  <div class="cols" style="margin-top:20px">
+    <div class="card"><div class="stars">★★★★★</div><p>"Placeholder testimonial text goes here."</p><small>— Parent name</small></div>
+    <div class="card"><div class="stars">★★★★★</div><p>"Placeholder testimonial text goes here."</p><small>— Parent name</small></div>
+    <div class="card"><div class="stars">★★★★★</div><p>"Placeholder testimonial text goes here."</p><small>— Parent name</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div class="ph">Contents preview</div>
+  <div><h2 style="text-align:left">Everything your child gets</h2>
+    <ul class="checks"><li>100+ printable activities</li><li>Parent quick-start guide</li><li>Progress tracker</li><li>Lifetime access and free updates</li></ul></div>
+</div></section>
+
+<section><div class="wrap"><div class="offer">
+  <h2>🎁 Limited-time offer</h2>
+  <p class="lead" style="margin-bottom:16px">Pick a plan above and save up to 60% while the sale is live.</p>
+  <button class="cta" style="max-width:360px" onclick="document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">Choose my plan</button>
+</div></div></section>
+
+<section><div class="wrap">
+  <h2>Why choose us</h2>
+  <div class="cols" style="margin-top:20px">
+    <div class="card"><h3>⏱ Quick sessions</h3><p>Ten minutes is enough.</p></div>
+    <div class="card"><h3>🧩 Varied skills</h3><p>Attention, memory, logic.</p></div>
+    <div class="card"><h3>💸 Great value</h3><p>One pack, endless reuse.</p></div>
+    <div class="card"><h3>✅ Simple</h3><p>Print and play.</p></div>
+  </div>
+</div></section>
+
+<section style="background:var(--card)"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <div style="max-width:720px;margin:24px auto 0">
+    <details><summary>How do I receive the product?</summary><p>An instant download link arrives by email after checkout.</p></details>
+    <details><summary>What age is this for?</summary><p>Ages 3–14, with activities grouped by level.</p></details>
+    <details><summary>Do I need special knowledge?</summary><p>No. Every activity has simple instructions.</p></details>
+    <details><summary>Do I need screens or internet?</summary><p>No. Download once, print, and use offline.</p></details>
+    <details><summary>Can I use it for more than one child?</summary><p>Yes, for your own household.</p></details>
+    <details><summary>What if I'm not happy?</summary><p>Contact us within the guarantee period for a refund.</p></details>
+  </div>
+</div></section>
+
+<section><div class="wrap cols">
+  <div class="card"><h3>⚡ Instant access</h3><p>Download right after purchase.</p></div>
+  <div class="card"><h3>❤️ Loved by parents</h3><p>Thousands of happy families.</p></div>
+  <div class="card"><h3>🛡 Risk-free guarantee</h3><p>Not for you? Get your money back.</p></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Policies · Contact · © YourBrand</div></footer>
+
+<script>
+const plans=[
+ {n:'Starter Pack',p:29.99,c:49.99},
+ {n:'Starter + Extras',p:44.99,c:89.99},
+ {n:'Complete System (600+)',p:69.99,c:174.99}];
+const box=document.getElementById('plans'),cta=document.getElementById('cta');
+function draw(i){
+ box.innerHTML=plans.map((x,k)=>`<label class="plan ${k===i?'sel':''}"><span><input type="radio" name="plan" ${k===i?'checked':''} data-i="${k}"> <b style="display:inline">${x.n}</b></span><span class="price"><s>$${x.c.toFixed(2)}</s>$${x.p.toFixed(2)} <span class="off">-${Math.round((1-x.p/x.c)*100)}%</span></span></label>`).join('');
+ cta.textContent=`Get instant access · $${plans[i].p.toFixed(2)}`;
+}
+box.addEventListener('change',e=>draw(+e.target.dataset.i));
+draw(0);
+</script>
+</body>
+</html>
