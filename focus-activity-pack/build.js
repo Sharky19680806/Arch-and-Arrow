@@ -48,7 +48,7 @@ function scatter(r, n, x0, y0, x1, y1, md) {
 
 /* ---------- activity generators: each returns {art, sol, ans} ---------- */
 function genMaze(r, lvl) {
-  const cols = [8, 10, 13][lvl - 1], rows = [7, 9, 11][lvl - 1];
+  const cols = [8, 10, 13, 17][lvl - 1], rows = [7, 9, 11, 14][lvl - 1];
   const cells = Array.from({ length: rows * cols }, () => ({ N: 1, E: 1, S: 1, W: 1, v: 0 }));
   const id = (y, x) => y * cols + x;
   const D = [['N', 0, -1, 'S'], ['E', 1, 0, 'W'], ['S', 0, 1, 'N'], ['W', -1, 0, 'E']];
@@ -119,7 +119,7 @@ function genOdd(r, lvl) {
 }
 
 function genMemory(r, lvl) {
-  const n = [3, 4, 5][lvl - 1], cs = Math.floor(250 / n), gx = (W - n * cs) / 2;
+  const n = [3, 4, 5, 6][lvl - 1], cs = Math.floor(250 / n), gx = (W - n * cs) / 2;
   const cells = Array.from({ length: n * n }, () => r() < .65 ? [pick(r, SHAPES), pick(r, COL)] : null);
   const grid = (y0, fill) => {
     let g = '';
@@ -137,7 +137,7 @@ function genMemory(r, lvl) {
 }
 
 function genCode(r, lvl) {
-  const k = [3, 4, 6][lvl - 1], cols = [8, 10, 12][lvl - 1], rows = [6, 7, 8][lvl - 1];
+  const k = [3, 4, 6, 6][lvl - 1], cols = [8, 10, 12, 14][lvl - 1], rows = [6, 7, 8, 9][lvl - 1];
   const idx = shuffle(r, [0, 1, 2, 3, 4, 5]).slice(0, k), L = 'ABCDEF';
   const g = Array.from({ length: rows }, () => []); const half = Math.ceil(cols / 2);
   for (let y = 0; y < rows; y++) for (let x = 0; x < half; x++) { const v = R(r, k); g[y][x] = v; g[y][cols - 1 - x] = v; }
@@ -191,7 +191,7 @@ function genMatch(r, lvl) {
 }
 
 function genSpot(r, lvl) {
-  const k = [3, 4, 5][lvl - 1], m = [10, 13, 16][lvl - 1];
+  const k = [3, 4, 5, 6][lvl - 1], m = [10, 13, 16, 18][lvl - 1];
   const draw = (y0, items, mods, mark) => {
     let s = `<rect x="20" y="${y0}" width="660" height="280" rx="14" fill="none" stroke="#ccc" stroke-width="2.5"/>`, o = '';
     items.forEach((it, i) => {
@@ -212,7 +212,7 @@ function genSpot(r, lvl) {
 }
 
 function genDots(r, lvl) {
-  const N = [14, 22, 32][lvl - 1], kk = pick(r, [3, 4, 5, 6, 7]), amp = .28 + r() * .14, cx = 350, cy = 330, R0 = 215 / (1 + amp);
+  const N = [14, 22, 32, 44][lvl - 1], kk = pick(r, [3, 4, 5, 6, 7]), amp = .28 + r() * .14, cx = 350, cy = 330, R0 = 215 / (1 + amp);
   const pts = Array.from({ length: N }, (_, i) => { const th = i / N * 2 * Math.PI - Math.PI / 2, rr = R0 * (1 + amp * Math.cos(kk * th)); return [cx + rr * Math.cos(th), cy + rr * Math.sin(th)]; });
   let b = ''; pts.forEach((p, i) => { const d = Math.hypot(p[0] - cx, p[1] - cy), lx = p[0] + (p[0] - cx) / d * 20, ly = p[1] + (p[1] - cy) / d * 20; b += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="#222"/>` + txt(lx, ly, i + 1, 16, '#444'); });
   const over = `<polygon points="${pts.map(p => p.map(f).join(',')).join(' ')}" fill="rgba(86,180,233,.25)" stroke="#e11d48" stroke-width="4" stroke-linejoin="round"/>`;
@@ -363,5 +363,5 @@ async function main() {
   }
   await b.close(); console.log('done');
 }
-module.exports = { cfg, OUT, mulberry, R, pick, shuffle, f, W, H, COL, COLN, SHAPES, svg, ring, txt, line, shape, scatter, css, decor, A };
+module.exports = { genMaze, genSpot, genDots, genMemory, genCode, cfg, OUT, mulberry, R, pick, shuffle, f, W, H, COL, COLN, SHAPES, svg, ring, txt, line, shape, scatter, css, decor, A };
 if (require.main === module) main();

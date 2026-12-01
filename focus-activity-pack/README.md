@@ -40,5 +40,22 @@ See `listing.md` for product copy, variant plan and delivery steps.
 - answer/discussion key, progress tracker, certificate
 Outputs: `dist/FocusQuest-Plus-Feelings-*.pdf`, `dist/store-images-plus/`, and `dist/FocusQuest-Plus-Download.zip` (Starter PDFs + Plus add-on PDFs; the Plus customer receives this).
 
-## Complete tier (not built yet)
-Full 600-activity system. Add new generators in `build.js` (`TYPES`) / `build-plus.js` (`PT`).
+## Complete tier: "Full Learning System" (built)
+`node build-complete.js` builds **480 more activities** in four level volumes (142 pages each, US Letter + A4):
+
+| Vol | Level | Ages | Activities |
+|---|---|---|---|
+| 1 | 1 | 4+ | 131-250 |
+| 2 | 2 | 6+ | 251-370 |
+| 3 | 3 | 8+ | 371-490 |
+| 4 | 4 | 10+ | 491-610 |
+
+12 types x 10 activities per volume: Pencil Control, Count & Write, Letter Hunt, Number Sequences, Math Workout, Word Search, Sudoku Kids (new), plus Maze Pro, Spot the Difference Pro, Connect the Dots Pro, Memory Challenge, Colour Code Pro (extended to level 4). Every page except Pencil Control has an answer key (uniqueness-checked sudoku, placed-word search, computed maths).
+Total across tiers: Starter 100 + Plus 30 + Complete 480 = **610 activities**.
+
+Outputs: `dist/FocusQuest-Complete-Vol{1-4}-{US-Letter,A4}.pdf`, `dist/store-images-complete/`.
+The Complete customer receives all tiers: `dist/FocusQuest-Complete-Download.zip` (Starter + Plus + 4 volumes, about 75 MB).
+Large generated Complete PDFs/zip are git-ignored; rebuild with `node build.js && node build-plus.js && node build-complete.js`.
+
+## Ideas for a next version
+Illustrated characters (replace geometric art), reading-comprehension pages, handwriting/letter-formation sheets for ages 3-5, more word lists and puzzle types.
