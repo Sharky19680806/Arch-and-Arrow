@@ -7,7 +7,7 @@
   /* ---------- read aloud (delegated; works on every page) ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-speak]'); if (!b) return;
-    if (!('speechSynthesis' in window)) { alert('Sorry, read-aloud is not supported in this browser. A grown-up can read the text instead.'); return; }
+    if (!('speechSynthesis' in window)) { b.textContent = 'Read aloud is not available here. A grown-up can read it.'; return; }
     if (b.dataset.on === '1') { speechSynthesis.cancel(); b.dataset.on = '0'; b.textContent = '🔊 Read aloud'; return; }
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(b.dataset.speak); u.rate = .9; u.pitch = 1.1;
@@ -19,7 +19,7 @@
   function initMaker() {
     var root = $('#pm'); if (!root || root.dataset.ready) return; var E = window.PuzzleEngine; if (!E) return; root.dataset.ready = '1';
     var GROUPS = [['thinking', 'Thinking games'], ['feelings', 'Feelings & calm'], ['learning', 'Letters & numbers']];
-    var qs = new URLSearchParams(location.search), initLevel = +qs.get('level') || 1, initGames = (qs.get('games') || 'maze,patterns,memory,colour-code,counting').split(',');
+    var qs = new URLSearchParams(window.__qs !== undefined ? window.__qs : location.search), initLevel = +qs.get('level') || 1, initGames = (qs.get('games') || 'maze,patterns,memory,colour-code,counting').split(',');
     var themes = E.THEMES;
     root.innerHTML =
       '<div class="pm-ui no-print"><div class="pm-grid">' +
