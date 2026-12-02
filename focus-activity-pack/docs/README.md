@@ -8,3 +8,4 @@ Some of the improvements cannot be built by code: they need real people. These t
 | `reviewer-outreach.md` | Invite a teacher or child-development professional to review the packs, and how to credit them honestly |
 | `curriculum-map.md` | A DRAFT skills map to general learning areas, for an educator to verify before you publish any alignment claim |
 | `claims-checklist.md` | What you can and cannot say on the site, packs and ads |
+| `marketing-plan.md` | Pain points, benefits, ad copy for each platform and a 30-day content calendar |
