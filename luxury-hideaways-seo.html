@@ -159,6 +159,12 @@
       <p class="hint" id="l_note"></p>
       <div style="overflow-x:auto"><table><thead><tr><th>Keyword</th><th>Vol/mo (US)</th><th>Difficulty</th><th>Read</th></tr></thead><tbody id="l_rows"></tbody></table></div>
     </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Golf stays: South Africa <span class="chip" id="g_n"></span></h2>
+      <p class="hint" id="g_note"></p>
+      <div class="btn-row"><button class="btn ghost" id="g_copy" type="button">Copy list</button><button class="btn ghost" id="g_csv" type="button">Download CSV</button></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Keyword</th><th>Vol/mo (ZA)</th><th>Diff. (ZA)</th><th>Vol/mo (UK)</th><th>Diff. (UK)</th><th>Read</th><th>Suggested page</th></tr></thead><tbody id="g_rows"></tbody></table></div>
+    </div>
   </section>
 
   <!-- META & SCHEMA -->
@@ -321,7 +327,7 @@ Can you arrange a private chef? | Yes, our chef creates bespoke menus on request
     function info(msg, tip) { checks.push({ s: 'info', m: msg, t: tip }); }
 
     if (!kw) { info('Enter a target keyword to unlock keyword checks.'); }
-    else { var lm = metric(kw); info(lm ? 'Search demand: ' + fmtN(lm[0]) + '/mo (' + LIVE.db + ', ' + LIVE.asOf + ')' + (lm[1] !== null ? ', difficulty ' + lm[1] : '') : 'No measured demand for this keyword yet', lm ? undefined : 'Check it in Search Console or Keyword Planner.'); }
+    else { var lm = metric(kw); info(lm ? 'Search demand: ' + fmtN(lm[0]) + '/mo (' + lm[2] + ', ' + lm[3] + ')' + (lm[1] !== null ? ', difficulty ' + lm[1] : '') : 'No measured demand for this keyword yet', lm ? undefined : 'Check it in Search Console or Keyword Planner.'); }
     // title
     if (!title) add(10, 'fail', 'No SEO title', 'Write a 50-60 character title.');
     else if (title.length < 30) add(10, 'warn', 'Title is short (' + title.length + ' chars)', 'Use 50-60 characters to earn more of the result.');
@@ -401,8 +407,8 @@ Can you arrange a private chef? | Yes, our chef creates bespoke menus on request
   };
 
   /* ---------- keywords ---------- */
-  var TYPES = ['villa', 'private villa', 'boutique hotel', 'retreat', 'hideaway', 'chalet', 'treehouse', 'private island', 'castle', 'eco lodge', 'resort'];
-  var FEATS = ['private pool', 'infinity pool', 'private chef', 'spa', 'beachfront', 'ocean view', 'adults only', 'honeymoon', 'family friendly', 'pet friendly', 'wellness', 'ski in ski out', 'wine tasting', 'yoga'];
+  var TYPES = ['villa', 'private villa', 'boutique hotel', 'retreat', 'hideaway', 'chalet', 'treehouse', 'private island', 'castle', 'eco lodge', 'resort', 'golf villa'];
+  var FEATS = ['private pool', 'infinity pool', 'private chef', 'spa', 'beachfront', 'ocean view', 'adults only', 'honeymoon', 'family friendly', 'pet friendly', 'wellness', 'ski in ski out', 'wine tasting', 'yoga', 'golf course', 'private chef and transfers'];
   var INTENTS = { transactional: 'Transactional', commercial: 'Commercial', informational: 'Informational' };
   function pills(id, items, checked, name) {
     $(id).innerHTML = items.map(function (x, i) { return '<label><input type="checkbox" name="' + name + '" value="' + esc(x) + '"' + (checked.indexOf(i) !== -1 ? ' checked' : '') + '>' + esc(x) + '</label>'; }).join('');
@@ -412,7 +418,14 @@ Can you arrange a private chef? | Yes, our chef creates bespoke menus on request
   $('k_intents').innerHTML = Object.keys(INTENTS).map(function (k) { return '<label><input type="checkbox" name="ki" value="' + k + '" checked>' + INTENTS[k] + '</label>'; }).join('');
   function vals(name) { return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; }); }
   var LIVE = { asOf: "2026-11-26", db: "Google US", data: {"amalfi coast boutique hotel":[720,22],"luxury villa tuscany":[1600,20],"santorini luxury hotels":[2900,30],"tuscany boutique hotel":[480,47],"where to stay in santorini":[1600,43],"santorini honeymoon":[1300,11],"secluded luxury resort":[70,null],"villa with private pool":[1600,32],"luxury villa amalfi coast":[260,26],"santorini boutique hotel":[480,44],"luxury beachfront villa":[720,24],"luxury chalet rental":[140,11],"tuscany luxury hotels":[2400,13],"santorini villa with private pool":[140,31],"romantic getaway luxury":[1,1],"luxury honeymoon destinations":[590,12],"luxury eco lodge":[210,15],"amalfi coast villa rental":[720,50],"best time to visit tuscany":[1000,15],"amalfi coast luxury hotels":[4400,38],"santorini luxury resort":[590,41],"boutique hotel":[90500,51],"private villa santorini":[50,35],"best time to visit santorini":[1900,27],"luxury villa santorini":[390,33],"luxury villa rental":[4400,58],"wellness retreat luxury":[30,42],"where to stay in tuscany":[880,15],"tuscany villa with private pool":[70,24],"tuscany honeymoon":[260,9],"luxury retreat":[1300,38],"luxury glamping":[2400,52],"luxury castle hotel":[390,19],"private island rental":[1000,11],"ski in ski out luxury chalet":[30,1],"private villa with chef":[20,null],"adults only resort":[9900,2],"things to do in santorini":[5400,11],"luxury hideaway":[30,1],"best time to visit amalfi coast":[2400,15],"amalfi coast honeymoon":[1300,30],"where to stay amalfi coast":[1900,12],"tuscany villa rental":[260,1],"luxury treehouse":[10,42]} };
-  function metric(k) { var r = LIVE.data[k.toLowerCase()]; return r || null; }
+  var GOLF = { asOf: "2026-12-17", src: "Serpstat", data: {"arabella golf":[720,null,320,18,"Stay near Arabella page"],"best golf courses in south africa":[480,null,110,17,"Journal: golf course guide"],"cape town golf":[480,40,170,18,"Journal: golf course guide"],"durban country club":[4400,20,null,null,"Stay near Durban Country Club page"],"erinvale golf":[390,8,null,null,"Stay near Erinvale page"],"fancourt":[8100,39,480,10,"Stay near Fancourt page"],"fancourt accommodation":[170,25,null,null,"Stay near Fancourt page"],"fancourt golf":[480,4,210,24,"Stay near Fancourt page"],"gary player country club":[480,null,null,null,"Stay near Gary Player Country Club page"],"george accommodation":[5400,21,null,null,"George area page"],"george golf":[260,null,null,null,"Stay near George page"],"golf accommodation":[20,18,null,null,"Golf villa accommodation page"],"golf breaks south africa":[10,null,30,3,"Golf tour stays landing page"],"golf courses cape town":[1600,26,null,null,"Journal: golf course guide"],"golf courses south africa":[210,35,210,16,"Journal: golf course guide"],"golf estate south africa":[70,29,null,null,"Golf villa accommodation page"],"golf holiday south africa":[null,null,210,4,"Golf tour stays landing page"],"golf holidays south africa":[30,null,210,4,"Golf tour stays landing page"],"golf lodge":[260,22,null,null,"Golf villa accommodation page"],"golf safari south africa":[null,null,20,3,"Golf tour stays landing page"],"golf tour south africa":[70,28,20,25,"Golf tour stays landing page"],"golf tours south africa":[170,null,70,9,"Golf tour stays landing page"],"golf villas":[null,null,140,11,"Golf villa accommodation page"],"goose valley golf":[1600,null,null,null,"Stay near Goose Valley page"],"hermanus golf":[320,19,null,null,"Stay near Hermanus page"],"humewood golf":[90,11,null,null,"Stay near Humewood page"],"kingswood golf estate":[3600,16,null,null,"Stay near Kingswood Golf Estate page"],"knysna golf":[110,null,null,null,"Stay near Knysna page"],"leopard creek":[2900,20,720,15,"Stay near Leopard Creek page"],"leopard creek golf":[880,16,null,null,"Stay near Leopard Creek page"],"lost city golf course":[1000,null,null,null,"Stay near Lost City Golf Course page"],"luxury villa cape town":[320,28,50,20,"Golf villa accommodation page"],"luxury villa south africa":[30,13,20,5,"Golf villa accommodation page"],"mossel bay golf":[170,null,null,null,"Stay near Mossel Bay page"],"oubaai golf":[1000,null,null,null,"Stay near Oubaai page"],"paarl golf":[140,9,null,null,"Stay near Paarl page"],"pearl valley accommodation":[50,null,null,null,"Winelands area page"],"pearl valley golf":[1600,15,480,16,"Stay near Pearl Valley page"],"pinnacle point golf":[1300,null,170,2,"Stay near Pinnacle Point page"],"royal cape golf club":[6600,21,null,null,"Stay near Royal Cape Golf Club page"],"simola accommodation":[50,null,null,null,"Knysna area page"],"simola golf":[880,5,null,null,"Stay near Simola page"],"south africa golf":[null,null,140,15,"Golf tour stays landing page"],"south africa golf holidays":[null,null,210,2,"Golf tour stays landing page"],"st francis links":[2400,8,null,null,"Stay near St Francis Links page"],"steenberg golf":[390,null,null,null,"Stay near Steenberg page"],"stellenbosch golf":[320,2,null,null,"Stay near Stellenbosch page"],"sun city golf":[590,16,null,null,"Stay near Sun City page"],"zimbali accommodation":[2400,12,null,null,"KZN North Coast area page"],"zimbali golf":[170,null,null,null,"Stay near Zimbali page"]} };
+  function metric(k) {
+    k = k.toLowerCase(); var r = LIVE.data[k];
+    if (r) return [r[0], r[1], LIVE.db, LIVE.asOf];
+    var g = GOLF.data[k];
+    if (g) return g[0] !== null ? [g[0], g[1], 'Google South Africa', GOLF.asOf] : [g[2], g[3], 'Google UK', GOLF.asOf];
+    return null;
+  }
   function fmtN(n) { return n >= 1000 ? n.toLocaleString("en-US") : String(n); }
   var ideas = [];
   function genKeywords() {
@@ -446,6 +459,33 @@ Can you arrange a private chef? | Yes, our chef creates bespoke menus on request
       return '<tr><td>' + esc(r.k) + '</td><td>' + fmtN(r.v) + '</td><td>' + (r.d === null ? '—' : r.d) + '</td><td><span class="chip">' + read + '</span></td></tr>';
     }).join('');
   }
+  function golfRows() {
+    return Object.keys(GOLF.data).map(function (k) { var g = GOLF.data[k]; return { k: k, za: g[0], zd: g[1], uk: g[2], ud: g[3], page: g[4] }; })
+      .sort(function (a, b) { return ((b.za || 0) + (b.uk || 0)) - ((a.za || 0) + (a.uk || 0)); });
+  }
+  function golfRead(r) {
+    var v = Math.max(r.za || 0, r.uk || 0), d = r.zd !== null ? r.zd : r.ud;
+    if (r.uk && r.uk >= 50 && (r.za || 0) < r.uk) return 'International demand';
+    if (v < 50) return 'Niche, low volume';
+    if (d === null) return 'No difficulty data';
+    if (d <= 20 && v >= 250) return 'Quick win';
+    return d >= 35 ? 'Competitive' : 'Worth targeting';
+  }
+  function renderGolf() {
+    var rows = golfRows(), dash = function (x) { return x === null ? '—' : fmtN(x); };
+    $('g_n').textContent = rows.length;
+    $('g_note').textContent = 'Golf tour accommodation keywords for Luxury Hideaways villas. Monthly Google searches from ' + GOLF.src + ', measured ' + GOLF.asOf + ': ZA = searchers in South Africa (local golfers), UK = searchers in the United Kingdom (largest overseas golf market for SA). "—" means the database had no figure for that market. Course and club names are mostly navigational searches: target them with "stay near" pages that pair the course with a private villa, meals and transfers rather than trying to outrank the club itself.';
+    $('g_rows').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(r.k) + '</td><td>' + dash(r.za) + '</td><td>' + (r.zd === null ? '—' : r.zd) + '</td><td>' + dash(r.uk) + '</td><td>' + (r.ud === null ? '—' : r.ud) + '</td><td><span class="chip">' + golfRead(r) + '</span></td><td class="hint">' + esc(r.page) + '</td></tr>';
+    }).join('');
+  }
+  $('g_copy').onclick = function () { copy(golfRows().map(function (r) { return r.k; }).join('\n')); };
+  $('g_csv').onclick = function () {
+    function q(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+    function n(x) { return x === null ? '' : x; }
+    var csv = 'keyword,monthly_volume_za,difficulty_za,monthly_volume_uk,difficulty_uk,read,suggested_page\n' + golfRows().map(function (r) { return [q(r.k), n(r.za), n(r.zd), n(r.uk), n(r.ud), q(golfRead(r)), q(r.page)].join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'golf-stay-keywords-south-africa.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
   $('k_go').onclick = genKeywords;
   $('k_copy').onclick = function () { if (ideas.length) copy(ideas.map(function (i) { return i.kw; }).join('\n')); else toast('Generate ideas first'); };
   $('k_csv').onclick = function () {
@@ -529,7 +569,7 @@ Can you arrange a private chef? | Yes, our chef creates bespoke menus on request
   ['t_site', 't_paths', 't_block'].forEach(function (id) { $(id).addEventListener('input', refreshTech); });
 
   /* ---------- init ---------- */
-  renderLive(); runAudit(); genKeywords(); renderList(); refreshTech();
+  renderLive(); renderGolf(); runAudit(); genKeywords(); renderList(); refreshTech();
 })();
 </script>
 </body>
