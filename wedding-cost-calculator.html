@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Arch and Arrow Wedding Cost Calculator</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js "></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     body {
       font-family: 'Segoe UI', sans-serif;
@@ -105,6 +106,11 @@
       .no-print, .no-print * {
         display: none !important;
       }
+
+      /* Once a quote is generated, print only the client's quote */
+      body.has-quote .container {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -163,14 +169,18 @@
           <tr>
             <th data-lang="en">Description</th><th>ZAR</th>
           </tr>
+        </thead>
+        <tbody>
           <tr><td>Venue Rental</td><td><input type="number" oninput="updateTotals()" /></td></tr>
           <tr><td>Permits/Licenses</td><td><input type="number" oninput="updateTotals()" /></td></tr>
           <tr><td>Insurance</td><td><input type="number" oninput="updateTotals()" /></td></tr>
           <tr><td>Staffing (Base)</td><td><input type="number" oninput="updateTotals()" /></td></tr>
           <tr><td>Decor Setup</td><td><input type="number" oninput="updateTotals()" /></td></tr>
           <tr><td>Miscellaneous Fixed Costs</td><td><input type="number" oninput="updateTotals()" /></td></tr>
+        </tbody>
+        <tfoot>
           <tr><th data-lang="en">Total Fixed Costs</th><th id="totalFixed">0</th></tr>
-        </thead>
+        </tfoot>
       </table>
     </div>
   </div>
@@ -207,6 +217,7 @@
             <th colspan="2" data-lang="en">Totals:</th>
             <th id="sumUnitCost">0</th>
             <th id="sumTotalCost">0</th>
+            <th></th>
             <th></th>
             <th></th>
             <th id="sumRevenue">0</th>
@@ -267,7 +278,7 @@
   <h1 style="text-align:center;">Arch and Arrow Wedding Services</h1>
   <h2 style="text-align:center;" id="quoteTitle"></h2>
   <p><strong data-lang="en">Client:</strong> <span id="quoteClient"></span></p>
-  <p><strong data-lang="en">Date:</strong> <span id="quoteDate"></span></p>
+  <p><strong data-lang="en">Wedding Date:</strong> <span id="quoteDate"></span></p>
   <p><strong data-lang="en">Venue:</strong> <span id="quoteVenue"></span></p>
   <p><strong data-lang="en">Guests:</strong> <span id="quoteGuests"></span></p>
 
@@ -277,10 +288,8 @@
       <tr>
         <th>Service</th>
         <th>Units</th>
-        <th>Unit Cost (ZAR)</th>
-        <th>Total Cost (ZAR)</th>
         <th>Price per Unit (ZAR)</th>
-        <th>Revenue (ZAR)</th>
+        <th>Total (ZAR)</th>
       </tr>
     </thead>
     <tbody id="quoteServicesBody"></tbody>
@@ -288,15 +297,10 @@
 
   <h3 data-lang="en">Summary</h3>
   <table border="1" style="width:100%; border-collapse:collapse;">
-    <tr><td data-lang="en">Total Fixed Costs</td><td id="quoteFixed"></td></tr>
-    <tr><td data-lang="en">Total Variable Costs</td><td id="quoteVariable"></td></tr>
-    <tr><td data-lang="en">Total Costs</td><td id="quoteTotalCosts"></td></tr>
-    <tr><td data-lang="en">Total Revenue</td><td id="quoteRevenue"></td></tr>
-    <tr><td data-lang="en">Gross Profit</td><td id="quoteProfit"></td></tr>
-    <tr><td data-lang="en">Profit Margin (%)</td><td id="quoteMargin"></td></tr>
+    <tr><td data-lang="en">Total Price (ZAR)</td><td id="quoteTotal"></td></tr>
   </table>
 
-  <p style="margin-top: 30px;"><strong>Note:</strong> This quote is valid for 30 days from the date above.</p>
+  <p style="margin-top: 30px;"><strong>Note:</strong> <span id="quoteValidity"></span></p>
 </div>
 
 <script>
@@ -311,7 +315,8 @@
     { service: "Sound System", units: 1, unitCost: 700, markupType: "percent", markupValue: 15 },
     { service: "Floral Arrangements", units: 1, unitCost: 900, markupType: "percent", markupValue: 30 },
     { service: "Guest Favours", units: 50, unitCost: 10, markupType: "fixed", markupValue: 5 },
-    { service: "Gin Bar Service", units: 1, unitCost: 1500, markupType: "percent", markupValue: 20 }
+    { service: "Gin Bar Service", units: 1, unitCost: 1500, markupType: "percent", markupValue: 20 },
+    { service: "Luxury Escapes", units: 1, unitCost: 0, markupType: "percent", markupValue: 0 }
   ];
 
   function populateDefaultServices() {
@@ -337,6 +342,7 @@
       `;
       const select = row.querySelector("select");
       select.value = s.markupType;
+      updateService(select);
     });
   }
 
@@ -474,6 +480,7 @@
         <td class="marginPer">0</td>
         <td class="totalMargin">0</td>
       `;
+      updateService(row.querySelector("select"));
     });
 
     updateTotals();
@@ -495,25 +502,31 @@
     const quoteBody = document.getElementById("quoteServicesBody");
     quoteBody.innerHTML = "";
     document.querySelectorAll("#servicesTable tbody tr").forEach(row => {
-      const cells = row.children;
       const newRow = quoteBody.insertRow();
-      [0, 1, 2, 3, 6, 7].forEach(i => {
-        const cell = newRow.insertCell();
-        cell.textContent = cells[i].innerText || cells[i].textContent;
+      // Client-facing columns only: service, units, price per unit, total
+      [0, 1, 6, 7].forEach(i => {
+        const input = row.cells[i].querySelector("input");
+        newRow.insertCell().textContent = input ? input.value : row.cells[i].textContent;
       });
     });
 
-    document.getElementById("quoteFixed").innerText = document.getElementById("summaryFixed").innerText;
-    document.getElementById("quoteVariable").innerText = document.getElementById("summaryVariable").innerText;
-    document.getElementById("quoteTotalCosts").innerText = document.getElementById("summaryTotalCosts").innerText;
-    document.getElementById("quoteRevenue").innerText = document.getElementById("summaryRevenue").innerText;
-    document.getElementById("quoteProfit").innerText = document.getElementById("summaryProfit").innerText;
-    document.getElementById("quoteMargin").innerText = document.getElementById("summaryMargin").innerText;
+    document.getElementById("quoteTotal").innerText = document.getElementById("summaryRevenue").innerText;
 
+    // Validity runs from the day the quote is issued, not the wedding date
+    const issued = new Date();
+    const validUntil = new Date(issued);
+    validUntil.setDate(validUntil.getDate() + 30);
+    const formatDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    document.getElementById("quoteValidity").innerText =
+      `Quote issued ${formatDate(issued)}. Valid for 30 days, until ${formatDate(validUntil)}.`;
+
+    document.body.classList.add("has-quote");
     document.getElementById("quoteTemplate").classList.remove("hidden");
   }
 
   async function downloadPDF() {
+    generateQuote(); // always export the current figures
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
 
@@ -529,7 +542,7 @@
     doc.text(title, 105, 30, null, null, "center");
     doc.setFontSize(12);
     doc.text(`Client: ${client}`, 20, 45);
-    doc.text(`Date: ${date}`, 20, 55);
+    doc.text(`Wedding Date: ${date}`, 20, 55);
     doc.text(`Venue: ${venue}`, 20, 65);
     doc.text(`Guests: ${guests}`, 20, 75);
 
@@ -541,19 +554,15 @@
 
     doc.autoTable({
       head: [[
-        "Service", "Units", "Unit Cost", "Total Cost", "Price per Unit", "Revenue"
+        "Service", "Units", "Price per Unit (ZAR)", "Total (ZAR)"
       ]],
       body: tableData,
       startY: 85
     });
 
     const finalY = doc.lastAutoTable.finalY + 10;
-    doc.text(`Total Fixed Costs: R${document.getElementById("quoteFixed").innerText}`, 20, finalY);
-    doc.text(`Total Variable Costs: R${document.getElementById("quoteVariable").innerText}`, 20, finalY + 10);
-    doc.text(`Total Costs: R${document.getElementById("quoteTotalCosts").innerText}`, 20, finalY + 20);
-    doc.text(`Total Revenue: R${document.getElementById("quoteRevenue").innerText}`, 20, finalY + 30);
-    doc.text(`Gross Profit: R${document.getElementById("quoteProfit").innerText}`, 20, finalY + 40);
-    doc.text(`Profit Margin (%): ${document.getElementById("quoteMargin").innerText}`, 20, finalY + 50);
+    doc.text(`Total Price: R${document.getElementById("quoteTotal").innerText}`, 20, finalY);
+    doc.text(document.getElementById("quoteValidity").innerText, 20, finalY + 10);
 
     doc.save(`${title}_Quote.pdf`);
   }
